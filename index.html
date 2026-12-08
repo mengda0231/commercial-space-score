@@ -42,7 +42,7 @@
 </style>
 <style>
 #rating70-weights .action{white-space:nowrap;font-size:12px}
-#rating70-weights .action[aria-pressed="true"],#rating70-table th[aria-sort="descending"]{background:#e3efdf;color:#174e39}
+#rating70-weights .action[aria-pressed="true"],#rating70-table th[aria-sort="descending"],#rating70-table th[aria-sort="ascending"]{background:#e3efdf;color:#174e39}
 </style>
 <style>
 @media (max-width: 600px) {
@@ -91,7 +91,8 @@
     <div class="toolbar">
       <label class="control">搜公司 <input type="search" id="rating70-search" placeholder="名称、代码或产品"></label>
       <label class="control">环节 <select id="rating70-group"></select></label><label class="control">覆盖 <select id="rating70-coverage"><option value="">全部</option><option value="covered">有卖方预测</option><option value="uncovered">无人覆盖</option></select></label>
-      <label class="control">排序 <select id="rating70-sort"><option value="total">综合分</option><option value="aeroProfit">2028 航天基准利润</option><option value="aeroHigh">2028 航天放量利润</option><option value="aeroFar">2030 航天放量利润</option><option value="aeroSales">航天收入基础分</option><option value="market">行情动量分</option><option value="corr">近期相关性</option><option value="ex20">20 日超额</option><option value="ex5">5 日超额</option><option value="ord">订单兑现</option><option value="elastic">航天利润弹性</option><option value="exposure">航天业务关联</option><option value="space">航天长期空间</option><option value="fund">主业与估值</option><option value="peband">PE-Band 分位从低到高</option></select></label>
+      <label class="control">排序 <select id="rating70-sort"><option value="total">总分</option><option value="aeroProfit">2028 航天基准利润</option><option value="aeroHigh">2028 航天放量利润</option><option value="aeroFar">2030 航天放量利润</option><option value="aeroSales">航天收入基础分</option><option value="market">行情动量分</option><option value="corr">近期相关性</option><option value="ex20">20 日超额</option><option value="ex5">5 日超额</option><option value="ord">订单兑现</option><option value="elastic">航天利润弹性</option><option value="exposure">航天业务关联</option><option value="space">航天长期空间</option><option value="fund">主业与估值</option><option value="peband">PE-Band 分位</option></select></label>
+      <button type="button" class="action" id="rating70-direction" aria-label="切换排序方向">从高到低 ↓</button>
       <div class="table-mode70" id="mode70" aria-label="总榜显示列"><button class="action" type="button" data-columns="summary" aria-pressed="true">精简榜</button><button class="action" type="button" data-columns="aerospace" aria-pressed="false">航天收入与利润</button><button class="action" type="button" data-columns="all" aria-pressed="false">完整分项</button></div><button type="button" class="action filters-grow" id="rating70-export">下载全表 CSV</button>
     </div>
     <div class="scrolly" id="rating70-table" tabindex="0"></div>
@@ -714,7 +715,7 @@ renderPhases();renderChart();renderStocks();renderBrokers();renderEvidence();
   const aeroCsv=(a)=>[a.label,...[a.base27,a.base28,a.high28].flatMap(s=>[s?.revenue,s?.profit,s?.lowProfit,s?.highProfit]),a.referenceLabel,a.reference,a.shareOfGroup,a.anchor,a.source];
   const r70=(r)=>[r.rank,r.name,r.code,r.group,r.total,...r.scores,r.penalty,...r.pct,r.mkt,r.ttm,r.ytdCash,...r.med,r.nforecast[0],r.brokerCovered?"有卖方预测":"无人覆盖",r.valuation.valuePoints,r.valuation.absolutePoints,r.valuation.peBand.pct,r.valuation.bandPoints,r.valuation.peBand.valid,r.valuation.stablePoints,r.valuation.coverage,r.valuation.forwardPE,r.valuation.implied,r.valuation.forwardGap,r.revenueYtd,r.revenueTrend,r.mainBusiness,r.product,r.proof,r.spaceStory,r.url,...aeroCsv(r.aerospace),...r.marketPoints,r.aerospace.revenuePoints,r.aerospace.orderPoints,...r.aerospace.positioning,r.aerospace.high30?.revenue,r.aerospace.high30?.profit,r.aerospace.marketStory];
   byId("rating70-date").textContent="行情、估值截至 "+full.asof+" · 九项满分 100";
-  byId("rating70-weights").innerHTML=weight.map(([c,v],i)=>'<button type="button" class="action" aria-pressed="false" data-score-sort70="score-'+i+'">'+escapeHtml(c)+" "+v+"分 ↓</button>").join("");
+  byId("rating70-weights").innerHTML=[["总分","total"],...weight.map(([c,v],i)=>[c+" "+v+"分","score-"+i])].map(([label,key])=>'<button type="button" class="action" aria-pressed="false" data-score-sort70="'+key+'">'+escapeHtml(label)+'<span aria-hidden="true"></span></button>').join("");
   byId("rating70-group").replaceChildren(new Option("全部产业环节",""),...[...new Set(full.rows.map(r=>r.group))].map(x=>new Option(x,x)));
   const s70=["综合排名","公司","代码","产业环节","总分",...weight.map(([k,v])=>k+"/"+v),"扣分","20日涨幅","5日涨幅","20日超额","5日超额","20日相关","市值 · 亿","滚动扣非 · 亿","前三季经营现金流 · 亿","2026E","2027E","2028E","2026E预测机构数","卖方覆盖","估值安全垫/10","绝对估值分","PE-Band分位·百分数","PE-Band评分/3","PE-Band有效周数","经营稳定/4","存量覆盖率","2027E PE","25倍所需归母·亿","所需归母较27E差额·亿","前三季营收·亿","前三季营收同比","主业经营","航天产品","航天现有证据","航天未来空间","来源","航天业务进展",...["27基准","28基准","28放量"].flatMap(y=>["营收","归母","归母区间下限","归母区间上限"].map(metric=>"航天"+y+metric+"·亿")),"参考指标","集团参考利润·亿","航天基准归母/集团利润","业务证据与估算约束","航天测算证据来源"];
   const sectorColors70 = {
@@ -913,7 +914,13 @@ renderPhases();renderChart();renderStocks();renderBrokers();renderEvidence();
       source({name:'新浪研报索引',url:review.index.url})+'</p>');
     byId("rating70-model").textContent="行情分拆解　"+full.momentum.map((m,i)=>m.label+" "+p(row.pct[m.field])+"（"+n2(row.marketPoints[i])+"/"+m.weight+"分）").join(" · ");
   }
+  const defaultDirection70=key=>key==="peband"?"ascending":"descending";
+  let direction70=defaultDirection70(sort70.value);
+  const sortArrow70=()=>direction70==="ascending"?" ↑":" ↓";
   function rankBy70(key){
+    direction70=sort70.value===key
+      ?(direction70==="ascending"?"descending":"ascending")
+      :defaultDirection70(key);
     sort70.value=key;
     page70=0;
     render70();
@@ -921,9 +928,9 @@ renderPhases();renderChart();renderStocks();renderBrokers();renderEvidence();
   byId("rating70-weights").onclick=e=>{
     const button=e.target.closest("[data-score-sort70]");
     if(!button)return;
-    sort70.value=button.dataset.scoreSort70;
-    page70=0;
-    byId("mode70").querySelector('[data-columns="all"]').click();
+    if(button.dataset.scoreSort70!=="total")columns70="all";
+    for(const b of byId("mode70").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.columns===columns70);
+    rankBy70(button.dataset.scoreSort70);
     byId("ranking70-list").scrollIntoView({block:"start"});
   };
   function render70(){
@@ -934,9 +941,13 @@ renderPhases();renderChart();renderStocks();renderBrokers();renderEvidence();
     const v=(r)=>{
       if(scoreIndex>=0)return r.scores[scoreIndex];
       if(tradingSort)return tradingSort.indices.reduce((sum,i)=>sum+r.marketPoints[i],0);
-      return ({total:r.total,aeroProfit:r.aerospace.base28?.profit,aeroHigh:r.aerospace.high28?.profit,aeroFar:r.aerospace.high30?.profit,aeroSales:r.aerospace.revenuePoints,market:momentum70(r),corr:r.pct[4],ex20:r.pct[2],ex5:r.pct[3],ord:r.scores[1],fund:r.scores[0],peband:r.valuation.peBand.pct===null?null:-r.valuation.peBand.pct,elastic:r.scores[2],exposure:score70(r,"航天业务关联"),space:score70(r,"航天长期空间")})[sort]??-100;
+      return ({total:r.total,aeroProfit:r.aerospace.base28?.profit,aeroHigh:r.aerospace.high28?.profit,aeroFar:r.aerospace.high30?.profit,aeroSales:r.aerospace.revenuePoints,market:momentum70(r),corr:r.pct[4],ex20:r.pct[2],ex5:r.pct[3],ord:r.scores[1],fund:r.scores[0],peband:r.valuation.peBand.pct,elastic:r.scores[2],exposure:score70(r,"航天业务关联"),space:score70(r,"航天长期空间")})[sort]??null;
     };
-    list.sort((a,b)=>v(b)-v(a)||a.rank-b.rank);
+    list.sort((a,b)=>{
+      const va=v(a),vb=v(b);
+      if(va===null||vb===null)return Number(va===null)-Number(vb===null)||a.rank-b.rank;
+      return (direction70==="ascending"?va-vb:vb-va)||a.rank-b.rank;
+    });
     const count=12,pages=Math.max(1,Math.ceil(list.length/count));
     page70=Math.min(page70,pages-1);
     if(!visible70.length||list.length!==visible70.length||list.some(r=>!visible70.includes(r)))updateViz70(list);
@@ -944,12 +955,18 @@ renderPhases();renderChart();renderStocks();renderBrokers();renderEvidence();
     const headers=compact?["排序名次","公司","卖方覆盖","总分","航天研究 /50","近期行情 /31","估值安全垫 /10","PE-Band 分位","经营稳定 /4","20日超额","5日超额"]:["排序名次","公司","卖方覆盖","总分",...weight.map(([k,m])=>k+"/"+m),"扣分","PE-Band 分位","20日相关","20日超额","5日超额"];
     const aeroHeaders=["排序名次","公司","航天进展","总分","收入证据 /5","27基准收入·亿","27基准归母·亿","28基准收入·亿","28基准归母·亿","28放量收入·亿","28放量归母·亿","2030放量收入·亿","2030放量归母·亿","弹性 /16","空间 /10"];
     const columns=aero?aeroHeaders:headers;
-    const sortKeys=compact||aero?[]:scoreKeys70;
-    if(tradingSort)columns.splice(4,0,tradingSort.text);
+    const sortKeys=[null,null,null,"total",...(aero
+      ?["aeroSales",null,null,null,"aeroProfit",null,"aeroHigh",null,"aeroFar","elastic","space"]
+      :compact?[null,"market",null,"peband",null,"ex20","ex5"]
+        :[...scoreKeys70,null,"peband","corr","ex20","ex5"])];
+    if(tradingSort){
+      columns.splice(4,0,tradingSort.text);
+      sortKeys.splice(4,0,sort);
+    }
     const heading=columns.map((h,i)=>{
-      const key=sortKeys[i-(tradingSort?5:4)];
-      const title=key?'<button type="button" class="ticker-button" data-sort-column70="'+key+'">'+escapeHtml(h)+(key===sort?" ↓":"")+'</button>':escapeHtml(h);
-      return '<th class="'+(i===1?"frozen-col":i>2?"num":"")+'"'+(key?' aria-sort="'+(key===sort?"descending":"none")+'"':'')+'>'+title+'</th>';
+      const key=sortKeys[i];
+      const title=key?'<button type="button" class="ticker-button" data-sort-column70="'+key+'">'+escapeHtml(h)+(key===sort?sortArrow70():"")+'</button>':escapeHtml(h);
+      return '<th class="'+(i===1?"frozen-col":i>2?"num":"")+'"'+(key?' aria-sort="'+(key===sort?direction70:"none")+'"':'')+'>'+title+'</th>';
     }).join("");
     const numbers=r=>{
       const data=aero?[r.total,r.aerospace.revenuePoints,...[r.aerospace.base27,r.aerospace.base28,r.aerospace.high28,r.aerospace.high30].flatMap(s=>[s?.revenue,s?.profit]),r.scores[2],score70(r,"航天长期空间")]:
@@ -961,17 +978,25 @@ renderPhases();renderChart();renderStocks();renderBrokers();renderEvidence();
     const status=r=>aero?escapeHtml(r.aerospace.label):r.brokerCovered?"有卖方预测":'<span class="coverage-empty70">无人覆盖</span>';
     byId("rating70-table").dataset.view=columns70;
     byId("rating70-table").innerHTML=list.length?'<table aria-label="70家公司评分"><thead><tr>'+heading+'</tr></thead><tbody>'+list.slice(page70*count,(page70+1)*count).map((r,i)=>'<tr class="'+(r.code===chosen70.code?"rank-selected70":"")+'"><td>'+(page70*count+i+1)+'</td><td class="frozen-col"><button type="button" class="ticker-button" data-rating70="'+r.code+'">'+escapeHtml(r.name)+'</button> <span class="rank-fine70">'+r.code+' · 综合第 '+r.rank+'</span></td><td>'+status(r)+'</td>'+numbers(r).map((a,i,arr)=>'<td class="num">'+(i===0?'<strong class="result-num">'+n2(a)+'</strong>':!aero&&i>=arr.length-2?p(a):typeof a==="string"?escapeHtml(a):n2(a))+'</td>').join("")+'</tr>').join("")+'</tbody></table>':'<div class="empty">未找到符合条件的公司。</div>';
-    for(const b of byId("rating70-weights").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.scoreSort70===sort);
-    byId("rating70-count").textContent="共 "+list.length+" 家 · 第 "+(page70+1)+" / "+pages+" 页 · "+sort70.selectedOptions[0].text;
+    for(const b of byId("rating70-weights").querySelectorAll("button")){
+      const active=b.dataset.scoreSort70===sort;
+      b.setAttribute("aria-pressed",active);
+      b.querySelector("span").textContent=active?sortArrow70():"";
+    }
+    const directionText=direction70==="ascending"?"从低到高":"从高到低";
+    byId("rating70-direction").textContent=directionText+sortArrow70();
+    byId("rating70-count").textContent="共 "+list.length+" 家 · 第 "+(page70+1)+" / "+pages+" 页 · "+sort70.selectedOptions[0].text+sortArrow70();
     paginate("rating70-pagination",page70,pages);
   }
-  for(const id of ["rating70-search","rating70-group","rating70-sort","rating70-coverage"])byId(id).oninput=()=>{page70=0;render70();};
+  for(const id of ["rating70-search","rating70-group","rating70-coverage"])byId(id).oninput=()=>{page70=0;render70();};
+  sort70.oninput=()=>{direction70=defaultDirection70(sort70.value);page70=0;render70();};
+  byId("rating70-direction").onclick=()=>rankBy70(sort70.value);
   byId("rating70-pagination").onclick=e=>{const b=e.target.closest("[data-dir]");if(!b)return;page70+=Number(b.dataset.dir);render70();};
   byId("rating70-table").onclick=e=>{
     const column=e.target.closest("[data-sort-column70]");
     if(column){
       rankBy70(column.dataset.sortColumn70);
-      byId("rating70-table").querySelector('[aria-sort="descending"] button')?.focus({preventScroll:true});
+      byId("rating70-table").querySelector('[aria-sort="'+direction70+'"] button')?.focus({preventScroll:true});
       return;
     }
     const b=e.target.closest("[data-rating70]");
